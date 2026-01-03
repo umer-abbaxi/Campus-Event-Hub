@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CampusEventHub{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Dashboard</h3>
+
+{% if current_user.role != 'admin' %}
+    <a class="btn btn-primary mb-3" href="{{ url_for('create_event') }}">Create New Event</a>
+{% endif %}
+
+<table class="table table-hover table-bordered">
+    <thead class="table-dark">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Society</th>
+        <th>Location</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for event in events %}
+        <tr>
+            <td>{{ event.id }}</td>
+            <td>{{ event.name }}</td>
+            <td>{{ event.society }}</td>
+            <td>{{ event.location }}</td>
+            <td>{{ event.date }}</td>
+            <td>
+                {% if event.status == 'Pending' %}
+                    <span class="badge bg-warning text-dark">{{ event.status }}</span>
+                {% elif event.status == 'Approved' %}
+                    <span class="badge bg-success">{{ event.status }}</span>
+                {% else %}
+                    <span class="badge bg-danger">{{ event.status }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <a class="btn btn-info btn-sm" href="{{ url_for('view_event', event_id=event.id) }}">View</a>
+                {% if current_user.role == 'admin' %}
+                    <a class="btn btn-success btn-sm approve-btn"
+                       href="{{ url_for('approve_event', event_id=event.id) }}"
+                       data-event-name="{{ event.name }}">Approve</a>
+                    <a class="btn btn-danger btn-sm delete-btn"
+                       href="{{ url_for('reject_event', event_id=event.id) }}"
+                       data-event-name="{{ event.name }}">Reject</a>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

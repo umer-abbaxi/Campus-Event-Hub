@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h3>Admin Dashboard (Risk & Allocations)</h3>
+
+<!-- Buttons -->
+<div class="mb-3 text-end">
+    <a href="{{ url_for('create_staff') }}" class="btn btn-outline-primary me-2">Create Staff</a>
+    <a href="{{ url_for('admin_staff_manage') }}" class="btn btn-outline-secondary me-2">Staff Permissions</a>
+    <a href="{{ url_for('admin_featured') }}" class="btn btn-outline-primary">Featured Events</a>
+</div>
+
+<table class="table table-bordered table-hover shadow-sm bg-white">
+    <thead class="table-dark">
+    <tr>
+        <th>Event</th>
+        <th>Society</th>
+        <th>Date</th>
+        <th>Risk Level</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for event in events %}
+        <tr class="{% if event.risk_level == 'High' %}table-danger{% endif %}">
+            <td>
+                <strong>{{ event.name }}</strong><br>
+                <small class="text-muted">{{ event.event_type }}</small>
+            </td>
+            <td>{{ event.society }}</td>
+            <td>{{ event.date }}</td>
+            <td>
+                {% if event.risk_level == 'High' %}
+                    <span class="badge bg-danger">High</span>
+                {% elif event.risk_level == 'Medium' %}
+                    <span class="badge bg-warning text-dark">Medium</span>
+                {% else %}
+                    <span class="badge bg-success">Low</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if event.status == 'Pending' %}
+                    <span class="badge bg-secondary">{{ event.status }}</span>
+                {% elif event.status == 'Approved' %}
+                    <span class="badge bg-primary">{{ event.status }}</span>
+                {% else %}
+                    <span class="badge bg-dark">{{ event.status }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('view_event', event_id=event.id) }}" class="btn btn-sm btn-info">View</a>
+                <a href="{{ url_for('manage_event', event_id=event.id) }}" class="btn btn-sm btn-warning fw-bold">
+                    Manage / Assess
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

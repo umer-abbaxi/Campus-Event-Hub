@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Society Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>My Events</h3>
+    <div class="bg-success text-white px-3 py-2 rounded">
+        <strong>Total Revenue: ${{ total_revenue }}</strong>
+    </div>
+</div>
+
+<a class="btn btn-primary mb-3" href="{{ url_for('create_event') }}">+ Create New Event</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Ticket Price</th>
+            <th>Revenue</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for event in events %}
+        <tr>
+            <td>{{ event.name }}</td>
+            <td>{{ event.date }}</td>
+            <td>
+                <span class="badge bg-{{ 'success' if event.status == 'Approved' else 'warning' }}">
+                    {{ event.status }}
+                </span>
+            </td>
+            <td>${{ event.ticket_price }}</td>
+            <td class="fw-bold text-success">${{ event.revenue_collected }}</td>
+            <td>
+                <a href="{{ url_for('view_event', event_id=event.id) }}"
+                   class="btn btn-info btn-sm mb-1">
+                    View
+                </a>
+
+                <a href="{{ url_for('edit_event', event_id=event.id) }}"
+                   class="btn btn-outline-primary btn-sm">
+                    Edit Event
+                </a>
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No events yet.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

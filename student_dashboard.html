@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('student_profile') }}">My Profile</a>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Student Dashboard</h3>
+    <a href="{{ url_for('recruitment_hub') }}" class="btn btn-primary">Job Openings</a>
+</div>
+
+<!-- SECTION 1: MY TICKETS -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-success text-white">🎟️ My Tickets</div>
+    <div class="card-body">
+        <div class="row">
+            {% for ticket in tickets %}
+            <div class="col-md-4 mb-3">
+                <div class="border rounded p-3 text-center bg-light position-relative">
+                    <h5 class="mb-1">{{ ticket.event.name }}</h5>
+                    <p class="text-muted small">{{ ticket.event.date }}</p>
+                    <span class="badge bg-dark mb-2">{{ ticket.ticket_type }}</span>
+                    <h4 class="text-primary">{{ ticket.unique_code }}</h4>
+                    <a href="{{ url_for('print_ticket', ticket_id=ticket.id) }}" target="_blank"
+                       class="btn btn-sm btn-outline-dark w-100 mt-2">🖨️ Print Ticket</a>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">You haven't purchased any tickets yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 2: AVAILABLE EVENTS -->
+<h3 class="mb-3">Available Events</h3>
+
+{% if events %}
+<div class="row">
+    {% for event in events %}
+
+    {% set banner_src = event.banner_path %}
+    {% if banner_src and not banner_src.startswith('http') and not banner_src.startswith('/') %}
+      {% set banner_src = '/' ~ banner_src %}
+    {% endif %}
+
+    {% set poster_src = event.poster_path %}
+    {% if poster_src and not poster_src.startswith('http') and not poster_src.startswith('/') %}
+      {% set poster_src = '/' ~ poster_src %}
+    {% endif %}
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+
+            {% if banner_src %}
+            <img src="{{ banner_src }}" class="card-img-top" alt="Banner"
+                 style="max-height: 160px; object-fit: cover;"
+                 onerror="this.style.display='none';">
+            {% endif %}
+
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title mb-1">{{ event.name }}</h5>
+                    <span class="badge bg-info text-dark">
+                        {{ event.registration_mode or 'Paid' }}
+                    </span>
+                </div>
+
+                <p class="text-muted small mb-2">
+                    <strong>Society:</strong> {{ event.society }}
+                </p>
+
+                {% if poster_src %}
+                <div class="mb-2">
+                    <img src="{{ poster_src }}" alt="Poster"
+                         style="width:100%; max-height:160px; object-fit: cover; border-radius: 6px;"
+                         onerror="this.style.display='none';">
+                </div>
+                {% endif %}
+
+                <p class="card-text">{{ event.description or 'No description provided.' }}</p>
+
+                <hr>
+
+                <p class="mb-1">
+                    <strong>Date:</strong> {{ event.date }}
+                </p>
+
+                {% if event.start_at or event.end_at %}
+                <p class="mb-1">
+                    <strong>Time:</strong>
+                    {{ event.start_at or '—' }} → {{ event.end_at or '—' }}
+                    {% if event.timezone %}
+                    <span class="text-muted">({{ event.timezone }})</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+
+                {% if event.venue_id %}
+                <p class="mb-1"><strong>Venue:</strong> Assigned</p>
+                {% endif %}
+                <p class="mb-1"><strong>Location:</strong> {{ event.location }}</p>
+
+                {% if event.capacity %}
+                <p class="mb-1">
+                    <strong>Capacity:</strong> {{ event.capacity }}
+                    <span class="text-muted">
+                        |
+                        {% if (event.registration_mode or 'Paid') == 'RSVP' %}
+                            RSVPs: {{ event.rsvp_count or 0 }}
+                        {% else %}
+                            Sold: {{ event.seats_sold or 0 }}
+                        {% endif %}
+                    </span>
+                </p>
+                {% endif %}
+
+                {% if (event.registration_mode or 'Paid') == 'Paid' %}
+                <p class="mb-0"><strong>Price:</strong> ${{ event.ticket_price }}</p>
+                {% else %}
+                <p class="mb-0"><strong>Price:</strong> Free (RSVP)</p>
+                {% endif %}
+            </div>
+
+            <div class="card-footer bg-white d-flex flex-column gap-2">
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-secondary w-50"
+                       href="{{ url_for('view_event', event_id=event.id) }}">
+                        Details
+                    </a>
+
+                    <a class="btn btn-outline-secondary w-50"
+                       href="/event/{{ event.id }}.ics">
+                        Calendar
+                    </a>
+                </div>
+
+                {% if (event.registration_mode or 'Paid') == 'RSVP' %}
+                    <form method="POST" action="{{ url_for('rsvp_event', event_id=event.id) }}">
+                        <button class="btn btn-success w-100" type="submit">RSVP</button>
+                    </form>
+
+                    <form method="POST" action="{{ url_for('cancel_rsvp', event_id=event.id) }}">
+                        <button class="btn btn-outline-danger w-100" type="submit">Cancel RSVP</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('buy_ticket', event_id=event.id) }}" class="btn btn-primary w-100">
+                        Buy Ticket
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No approved/published events available for purchase.</div>
+{% endif %}
+
+<!-- SECTION 3: JOB APPLICATIONS -->
+<h4 class="mt-4">My Job Applications</h4>
+<ul class="list-group">
+    {% for app in applications %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ app.position.title }} ({{ app.position.society_username }})
+        <span class="badge bg-{{ 'success' if app.status == 'Selected' else 'info' }}">{{ app.status }}</span>
+    </li>
+    {% else %}
+    <li class="list-group-item text-muted">No applications yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

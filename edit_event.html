@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Edit Event{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Edit Event</h2>
+    <a class="btn btn-secondary" href="{{ url_for('society_dashboard') }}">Back</a>
+  </div>
+
+  <div class="card shadow">
+    <div class="card-header bg-primary text-white">
+      <strong>{{ event.name }}</strong>
+      <div class="small">Society: {{ event.society }}</div>
+    </div>
+
+    <div class="card-body">
+      <form method="POST">
+        <h5 class="mb-3">Schedule</h5>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Start At (YYYY-MM-DD HH:MM)</label>
+            <input class="form-control" name="start_at"
+                   placeholder="2026-01-15 14:00"
+                   value="{{ event.start_at or '' }}">
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">End At (YYYY-MM-DD HH:MM)</label>
+            <input class="form-control" name="end_at"
+                   placeholder="2026-01-15 16:00"
+                   value="{{ event.end_at or '' }}">
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Timezone</label>
+            <input class="form-control" name="timezone"
+                   placeholder="e.g. Asia/Karachi"
+                   value="{{ event.timezone or 'UTC' }}">
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="mb-3">Registration & Capacity</h5>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Registration Mode</label>
+            <select class="form-control" name="registration_mode">
+              <option value="Paid" {% if (event.registration_mode or 'Paid') == 'Paid' %}selected{% endif %}>Paid Tickets</option>
+              <option value="RSVP" {% if event.registration_mode == 'RSVP' %}selected{% endif %}>RSVP (Free)</option>
+            </select>
+            <div class="form-text">
+              Paid uses ticket system. RSVP uses free registration. Both respect capacity and waitlist.
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Capacity (Max Seats)</label>
+            <input type="number" class="form-control" name="capacity"
+                   placeholder="e.g. 200"
+                   value="{{ event.capacity if event.capacity is not none else '' }}">
+            <div class="form-text">Leave empty for unlimited capacity.</div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Current Usage</label>
+            <input class="form-control" readonly
+                   value="{% if event.registration_mode == 'RSVP' %}RSVP Count: {{ event.rsvp_count }}{% else %}Seats Sold: {{ event.seats_sold }}{% endif %}">
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="mb-3">Publishing</h5>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Publish Status</label>
+            <select class="form-control" name="publish_status">
+              <option value="Draft" {% if (event.publish_status or 'Draft') == 'Draft' %}selected{% endif %}>Draft</option>
+              <option value="Published" {% if event.publish_status == 'Published' %}selected{% endif %}>Published</option>
+              <option value="Unpublished" {% if event.publish_status == 'Unpublished' %}selected{% endif %}>Unpublished</option>
+            </select>
+            <div class="form-text">Event must also be Approved by Admin to appear to students.</div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Publish At (optional)</label>
+            <input class="form-control" name="publish_at"
+                   placeholder="YYYY-MM-DD HH:MM"
+                   value="{{ event.publish_at or '' }}">
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Unpublish At (optional)</label>
+            <input class="form-control" name="unpublish_at"
+                   placeholder="YYYY-MM-DD HH:MM"
+                   value="{{ event.unpublish_at or '' }}">
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="mb-3">Visibility</h5>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Visibility</label>
+            <select class="form-control" name="visibility">
+              <option value="Public" {% if (event.visibility or 'Public') == 'Public' %}selected{% endif %}>Public</option>
+              <option value="Private" {% if event.visibility == 'Private' %}selected{% endif %}>Private</option>
+              <option value="Department" {% if event.visibility == 'Department' %}selected{% endif %}>Department Only</option>
+              <option value="Year" {% if event.visibility == 'Year' %}selected{% endif %}>Year Only</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Allowed Department</label>
+            <input class="form-control" name="allowed_department"
+                   placeholder="e.g. Computer Science"
+                   value="{{ event.allowed_department or '' }}">
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Allowed Year</label>
+            <input class="form-control" name="allowed_year"
+                   placeholder="e.g. 1st, 2nd, 2026"
+                   value="{{ event.allowed_year or '' }}">
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="mb-3">Venue</h5>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Select Venue</label>
+            <select class="form-control" name="venue_id">
+              <option value="">-- No Venue --</option>
+              {% for v in venues %}
+                <option value="{{ v.id }}" {% if event.venue_id == v.id %}selected{% endif %}>
+                  {{ v.name }}{% if v.location %} - {{ v.location }}{% endif %}{% if v.capacity %} (Cap: {{ v.capacity }}){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Venue conflicts are checked based on start/end time.</div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Location (existing field)</label>
+            <input class="form-control" value="{{ event.location }}" readonly>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="mb-3">Media</h5>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Poster Path / URL</label>
+            <input class="form-control" name="poster_path"
+                   placeholder="e.g. /static/posters/event1.jpg"
+                   value="{{ event.poster_path or '' }}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Banner Path / URL</label>
+            <input class="form-control" name="banner_path"
+                   placeholder="e.g. /static/banners/event1.jpg"
+                   value="{{ event.banner_path or '' }}">
+          </div>
+        </div>
+
+        <button class="btn btn-success" type="submit">Save Changes</button>
+        <a class="btn btn-secondary" href="{{ url_for('society_dashboard') }}">Back</a>
+
+        <div class="mt-3 small text-muted">
+          Tip: To make this event visible to students:
+          <strong>Admin must approve</strong> AND publish status must be <strong>Published</strong> (and within publish/unpublish time window if set).
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

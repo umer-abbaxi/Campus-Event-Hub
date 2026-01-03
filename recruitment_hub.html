@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Open Recruitments{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-center">Join a Society Cabinet</h2>
+
+<div class="row">
+    {% for pos in positions %}
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                {{ pos.society_username }} Society
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">{{ pos.title }}</h5>
+                <p class="card-text">Open Seats: {{ pos.seats }}</p>
+                <a href="{{ url_for('apply_position', pos_id=pos.id) }}" class="btn btn-outline-primary w-100">Apply Now</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-center">No positions open at the moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

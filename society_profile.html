@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>{{ info.display_name }}</h2>
+  <p class="text-muted">Society Username: {{ info.username }}</p>
+
+  {% if info.logo_path %}
+    <div class="mb-3">
+      <img src="{{ info.logo_path }}" alt="Society Logo" style="max-height:140px;">
+    </div>
+  {% endif %}
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5>Description</h5>
+      <p>{{ info.description or 'No description added yet.' }}</p>
+
+      <hr>
+
+      <p><strong>Contact Email:</strong> {{ info.contact_email or 'Not provided' }}</p>
+      <p><strong>Office Location:</strong> {{ info.office_location or 'Not provided' }}</p>
+      <p><strong>Social Links:</strong> {{ info.social_links or 'Not provided' }}</p>
+
+      <hr>
+
+      <p><strong>Advisor Name:</strong> {{ info.advisor_name or 'Not set' }}</p>
+      <p><strong>Judges List:</strong> {{ info.judges_list or 'Not set' }}</p>
+
+      {% if approval %}
+        <p><strong>Advisor Approval Status:</strong> {{ approval.status }}</p>
+        {% if approval.advisor_username %}
+          <p><strong>Advisor Account:</strong> {{ approval.advisor_username }}</p>
+        {% endif %}
+        {% if approval.advisor_notes %}
+          <p><strong>Advisor Notes:</strong> {{ approval.advisor_notes }}</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <a class="btn btn-secondary" href="{{ url_for('index') }}">Back</a>
+</div>
+{% endblock %}

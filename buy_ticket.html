@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Buy Ticket{% endblock %}
+
+{% block content %}
+{% set banner_src = event.banner_path %}
+{% if banner_src and not banner_src.startswith('http') and not banner_src.startswith('/') %}
+  {% set banner_src = '/' ~ banner_src %}
+{% endif %}
+
+{% set poster_src = event.poster_path %}
+{% if poster_src and not poster_src.startswith('http') and not poster_src.startswith('/') %}
+  {% set poster_src = '/' ~ poster_src %}
+{% endif %}
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Buy Ticket</h3>
+    <a class="btn btn-secondary" href="{{ url_for('student_dashboard') }}">Back</a>
+  </div>
+
+  <div class="card shadow">
+
+    {% if banner_src %}
+      <img src="{{ banner_src }}" alt="Banner"
+           style="width:100%; max-height:260px; object-fit:cover;"
+           onerror="this.style.display='none';">
+    {% endif %}
+
+    <div class="card-header bg-primary text-white">
+      <strong>{{ event.name }}</strong>
+      <div class="small">Society: {{ event.society }}</div>
+    </div>
+
+    <div class="card-body">
+
+      {% if poster_src %}
+        <div class="mb-3">
+          <img src="{{ poster_src }}" alt="Poster"
+               style="width:100%; max-height:320px; object-fit:cover; border-radius:8px;"
+               onerror="this.style.display='none';">
+        </div>
+      {% endif %}
+
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Date:</strong> {{ event.date }}</p>
+
+          {% if event.start_at or event.end_at %}
+            <p>
+              <strong>Time:</strong>
+              {{ event.start_at or '—' }} → {{ event.end_at or '—' }}
+              {% if event.timezone %}
+                <span class="text-muted">({{ event.timezone }})</span>
+              {% endif %}
+            </p>
+          {% endif %}
+
+          <p><strong>Location:</strong> {{ event.location }}</p>
+          <p><strong>Registration Mode:</strong> {{ event.registration_mode or 'Paid' }}</p>
+        </div>
+
+        <div class="col-md-6">
+          {% if (event.registration_mode or 'Paid') == 'Paid' %}
+            <p><strong>Base Ticket Price:</strong> ${{ event.ticket_price }}</p>
+          {% else %}
+            <p><strong>Price:</strong> Free (RSVP)</p>
+          {% endif %}
+
+          {% if event.capacity %}
+            {% set used = (event.rsvp_count or 0) if (event.registration_mode == 'RSVP') else (event.seats_sold or 0) %}
+            {% set remaining = event.capacity - used %}
+            <p>
+              <strong>Capacity:</strong> {{ event.capacity }}
+              <span class="text-muted">| Used: {{ used }} | Remaining: {{ remaining if remaining >= 0 else 0 }}</span>
+            </p>
+
+            {% if remaining <= 0 %}
+              <div class="alert alert-warning">
+                This event is currently full. You may be placed on the waitlist depending on system rules.
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      <hr>
+
+      <h5>Description</h5>
+      <p>{{ event.description or 'No description provided.' }}</p>
+
+      <hr>
+
+      {% if (event.registration_mode or 'Paid') == 'RSVP' %}
+        <div class="alert alert-info">
+          This is an RSVP-based event. Ticket purchase is not required.
+        </div>
+        <form method="POST" action="{{ url_for('rsvp_event', event_id=event.id) }}">
+          <button class="btn btn-success w-100" type="submit">RSVP Now</button>
+        </form>
+
+      {% else %}
+        <h5 class="mb-3">Select Ticket Type</h5>
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Ticket Type</label>
+            <select class="form-control" name="ticket_type" required>
+              <option value="Single">Single (1 ticket)</option>
+              <option value="Group-3">Group of 3 (10% discount)</option>
+              <option value="Group-5">Group of 5 (15% discount)</option>
+            </select>
+          </div>
+
+          <div class="alert alert-secondary">
+            <strong>Pricing rules:</strong><br>
+            Single = 1 × base price<br>
+            Group-3 = 3 × base price with 10% discount<br>
+            Group-5 = 5 × base price with 15% discount
+          </div>
+
+          <button class="btn btn-primary w-100" type="submit">Confirm Purchase</button>
+        </form>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

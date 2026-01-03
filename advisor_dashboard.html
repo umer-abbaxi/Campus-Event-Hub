@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Advisor Dashboard</h2>
+  <p class="text-muted">Pending society approvals assigned to you.</p>
+
+  {% if approvals and approvals|length > 0 %}
+    {% for appr in approvals %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>Society: {{ appr.society_username }}</h5>
+          <p>Status: <strong>{{ appr.status }}</strong></p>
+          <p>Requested At: {{ appr.requested_at or '—' }}</p>
+
+          <form method="POST" action="{{ url_for('advisor_decide', approval_id=appr.id) }}">
+            <div class="mb-3">
+              <label class="form-label">Advisor Notes</label>
+              <textarea class="form-control" name="advisor_notes" rows="3"></textarea>
+            </div>
+            <button class="btn btn-success" name="action" value="approve" type="submit">Approve</button>
+            <button class="btn btn-danger" name="action" value="reject" type="submit">Reject</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-info">No pending approvals assigned to you.</div>
+  {% endif %}
+</div>
+{% endblock %}

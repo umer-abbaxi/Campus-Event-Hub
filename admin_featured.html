@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Featured Events{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Featured Events</h2>
+    <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">Back</a>
+  </div>
+
+  <div class="alert alert-info">
+    Mark events as featured to show them on the homepage. Higher rank appears first.
+    Only <strong>Approved + Published</strong> events will be shown to students.
+  </div>
+
+  {% if events and events|length > 0 %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Event</th>
+            <th>Society</th>
+            <th>Status</th>
+            <th>Publish</th>
+            <th>Featured</th>
+            <th>Rank</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in events %}
+          <tr>
+            <td>{{ e.id }}</td>
+            <td>
+              <strong>{{ e.name }}</strong><br>
+              <small class="text-muted">{{ e.date }}</small>
+            </td>
+            <td>{{ e.society }}</td>
+            <td>{{ e.status }}</td>
+            <td>{{ e.publish_status or 'Draft' }}</td>
+
+            <td>
+              {% if e.is_featured %}
+                <span class="badge bg-success">Yes</span>
+              {% else %}
+                <span class="badge bg-secondary">No</span>
+              {% endif %}
+            </td>
+
+            <td>{{ e.featured_rank or 0 }}</td>
+
+            <td>
+              <form method="POST" class="d-flex gap-2 align-items-center">
+                <input type="hidden" name="event_id" value="{{ e.id }}">
+
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="is_featured" id="f_{{ e.id }}"
+                         {% if e.is_featured %}checked{% endif %}>
+                  <label class="form-check-label" for="f_{{ e.id }}">Featured</label>
+                </div>
+
+                <input type="number" class="form-control" name="featured_rank" style="width:120px"
+                       value="{{ e.featured_rank or 0 }}">
+
+                <button class="btn btn-primary btn-sm" type="submit">Save</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-warning">No events found.</div>
+  {% endif %}
+</div>
+{% endblock %}

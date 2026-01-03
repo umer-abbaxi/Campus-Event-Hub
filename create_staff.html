@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Create Staff Accounts{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Create Staff Accounts</h2>
+  <p class="text-muted">Only admin can create Advisor and Admin Staff accounts.</p>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="POST">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Username</label>
+            <input class="form-control" name="username" required>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Password</label>
+            <input class="form-control" type="password" name="password" required>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Security Key</label>
+            <input class="form-control" name="security_key" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Role</label>
+          <select class="form-control" name="role" required>
+            <option value="advisor">Advisor</option>
+            <option value="admin_staff">Admin Staff</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Create Account</button>
+        <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">Back</a>
+      </form>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <h4>Advisors</h4>
+      {% if advisors and advisors|length > 0 %}
+        <ul class="list-group">
+          {% for u in advisors %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              {{ u.username }}
+              <span class="badge bg-info">advisor</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="alert alert-info">No advisor accounts created yet.</div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-6">
+      <h4>Admin Staff</h4>
+      {% if staff and staff|length > 0 %}
+        <ul class="list-group">
+          {% for u in staff %}
+            {% set p = perms.get(u.username) %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ u.username }}</strong>
+                  <span class="badge bg-warning text-dark ms-2">admin_staff</span>
+                </div>
+              </div>
+              <small class="text-muted">
+                Permissions:
+                Approve Events={{ 1 if p and p.can_approve_events else 0 }},
+                Manage Societies={{ 1 if p and p.can_manage_societies else 0 }},
+                View Reports={{ 1 if p and p.can_view_reports else 0 }}
+              </small>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="alert alert-info">No admin staff accounts created yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

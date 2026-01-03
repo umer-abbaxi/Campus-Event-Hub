@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Society Oversight{% endblock %}
+
+{% block content %}
+<h3>Society Oversight & Legal Actions</h3>
+<p class="text-muted">Monitor society performance, view advisors, and enforce regulations.</p>
+
+<div class="row">
+    {% for soc in societies %}
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-{{ 'danger' if soc.legal_status == 'Suspended' else 'success' if soc.legal_status == 'Good' else 'warning' }}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ soc.display_name }}</h5>
+                <span class="badge bg-light text-dark">User: {{ soc.username }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-6"><strong>Advisor:</strong> {{ soc.advisor_name or 'Not Set' }}</div>
+                    <div class="col-6"><strong>Status:</strong> <span class="fw-bold">{{ soc.legal_status }}</span></div>
+                </div>
+                <div class="mb-2">
+                    <strong>Judges Panel:</strong><br>
+                    <small class="text-muted">{{ soc.judges_list or 'No judges assigned.' }}</small>
+                </div>
+                
+                <hr>
+                
+                <!-- Legal Action Form -->
+                <form method="POST">
+                    <input type="hidden" name="society_id" value="{{ soc.id }}">
+                    
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="small">Legal Status</label>
+                            <select name="legal_status" class="form-select form-select-sm">
+                                <option value="Good" {% if soc.legal_status == 'Good' %}selected{% endif %}>Good Standing</option>
+                                <option value="Warning" {% if soc.legal_status == 'Warning' %}selected{% endif %}>Issue Warning</option>
+                                <option value="Suspended" {% if soc.legal_status == 'Suspended' %}selected{% endif %}>Suspend Society</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="small">Cab. Limit</label>
+                            <input type="number" name="cabinet_limit" class="form-control form-control-sm" value="{{ soc.cabinet_limit }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="small">Team Limit</label>
+                            <input type="number" name="team_limit" class="form-control form-control-sm" value="{{ soc.team_limit }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <textarea name="admin_notes" class="form-control form-control-sm" placeholder="Admin Remarks / Warning Reason...">{{ soc.admin_notes or '' }}</textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-danger btn-sm w-100">Update Status / Take Action</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

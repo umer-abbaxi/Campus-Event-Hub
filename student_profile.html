@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Student Profile</h2>
+  <p class="text-muted">Update your details for event registration, tickets, and society applications.</p>
+
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Full Name</label>
+      <input class="form-control" name="full_name" value="{{ profile.full_name or '' }}">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input class="form-control" type="email" name="email" value="{{ profile.email or '' }}">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Roll Number</label>
+      <input class="form-control" name="roll_number" value="{{ profile.roll_number or '' }}">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Department</label>
+      <input class="form-control" name="department" value="{{ profile.department or '' }}">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Batch</label>
+      <input class="form-control" name="batch" value="{{ profile.batch or '' }}" placeholder="e.g., 2023-2027">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Phone</label>
+      <input class="form-control" name="phone" value="{{ profile.phone or '' }}">
+    </div>
+
+    <button class="btn btn-primary" type="submit">Save Profile</button>
+    <a class="btn btn-secondary" href="{{ url_for('student_dashboard') }}">Back</a>
+  </form>
+</div>
+{% endblock %}

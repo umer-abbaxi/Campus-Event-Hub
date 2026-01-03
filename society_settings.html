@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Society Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4>{{ info.display_name }} - Settings</h4>
+            </div>
+            <div class="card-body">
+                {% if info.legal_status == 'Suspended' %}
+                    <div class="alert alert-danger">
+                        <strong>⚠️ ACCOUNT SUSPENDED</strong><br>
+                        Admin Note: {{ info.admin_notes }}
+                    </div>
+                {% endif %}
+
+                {# SINGLE FORM ONLY (no nested forms) #}
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Society Advisor Name</label>
+                        <input type="text" name="advisor_name" class="form-control"
+                               value="{{ info.advisor_name or '' }}" placeholder="e.g. Dr. John Doe" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Panel of Judges (Comma Separated)</label>
+                        <textarea name="judges_list" class="form-control" rows="3"
+                                  placeholder="e.g. Mr. Smith, Ms. Sarah, Dr. Ali">{{ info.judges_list or '' }}</textarea>
+                        <div class="form-text">These judges will evaluate competitions.</div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-3">Society Public Profile</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Logo Path / URL</label>
+                        <input type="text" class="form-control" name="logo_path"
+                               placeholder="e.g. /static/img/logo.png or https://..."
+                               value="{{ info.logo_path or '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Society Description</label>
+                        <textarea class="form-control" name="description" rows="3"
+                                  placeholder="Write a short description for public profile">{{ info.description or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Social Links</label>
+                        <input type="text" class="form-control" name="social_links"
+                               placeholder="e.g. Instagram: ..., Facebook: ..., Website: ..."
+                               value="{{ info.social_links or '' }}">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" name="contact_email"
+                                   placeholder="e.g. ai_society@university.edu"
+                                   value="{{ info.contact_email or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Office Location</label>
+                            <input type="text" class="form-control" name="office_location"
+                                   placeholder="e.g. Student Center Room 12"
+                                   value="{{ info.office_location or '' }}">
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-2">Advisor Approval</h5>
+
+                    {% if approval %}
+                        <p class="mb-2"><strong>Status:</strong> {{ approval.status }}</p>
+                        {% if approval.advisor_username %}
+                            <p class="mb-2"><strong>Advisor:</strong> {{ approval.advisor_username }}</p>
+                        {% endif %}
+                        {% if approval.advisor_notes %}
+                            <p class="mb-2"><strong>Advisor Notes:</strong> {{ approval.advisor_notes }}</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="mb-2 text-muted">No approval record found.</p>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Advisor Username (must be an advisor account)</label>
+                        <input class="form-control" name="advisor_username"
+                               placeholder="e.g. advisor1">
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Cabinet Limit (Set by Admin)</label>
+                            <input type="text" class="form-control" value="{{ info.cabinet_limit }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Startup/Team Limit</label>
+                            <input type="text" class="form-control" value="{{ info.team_limit }}" readonly>
+                        </div>
+                    </div>
+
+                    <button type="submit" name="action" value="save_settings" class="btn btn-success">
+                        Save Details
+                    </button>
+
+                    <button type="submit" name="action" value="request_advisor_approval" class="btn btn-outline-primary">
+                        Request Approval
+                    </button>
+
+                    <a href="{{ url_for('society_dashboard') }}" class="btn btn-secondary">Back</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

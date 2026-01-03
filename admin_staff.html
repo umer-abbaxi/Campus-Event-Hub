@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Admin Staff Permissions</h2>
+  <p class="text-muted">Only the main admin can assign permissions to admin staff accounts.</p>
+
+  {% if staff_users and staff_users|length > 0 %}
+    {% for u in staff_users %}
+      {% set p = perms.get(u.username) %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>{{ u.username }}</h5>
+
+          <form method="POST">
+            <input type="hidden" name="username" value="{{ u.username }}">
+
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="can_approve_events" id="approve_{{ u.username }}"
+                     {% if p and p.can_approve_events %}checked{% endif %}>
+              <label class="form-check-label" for="approve_{{ u.username }}">Can Approve Events</label>
+            </div>
+
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="can_manage_societies" id="soc_{{ u.username }}"
+                     {% if p and p.can_manage_societies %}checked{% endif %}>
+              <label class="form-check-label" for="soc_{{ u.username }}">Can Manage Societies</label>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" name="can_view_reports" id="rep_{{ u.username }}"
+                     {% if p and p.can_view_reports %}checked{% endif %}>
+              <label class="form-check-label" for="rep_{{ u.username }}">Can View Reports</label>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Save Permissions</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-info">No admin staff accounts found. Register a user with role <strong>admin_staff</strong>.</div>
+  {% endif %}
+
+  <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">Back</a>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Cabinet Management{% endblock %}
+
+{% block content %}
+<h2>Manage Society Cabinet</h2>
+
+<!-- Section 1: Create Position -->
+<div class="card mb-4 mt-3">
+    <div class="card-header bg-dark text-white">Open New Position</div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="title" class="form-control" placeholder="Role Title (e.g., VP Male, Media Head)" required>
+            </div>
+            <div class="col-md-3">
+                <input type="number" name="seats" class="form-control" placeholder="Seats (e.g. 2)" required>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" name="create_position" class="btn btn-success w-100">Open Position</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Section 2: Applicants Management -->
+<h3>Applicants & Interviews</h3>
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Role</th>
+            <th>Candidate</th>
+            <th>Skills & Exp</th>
+            <th>Current Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.position.title }}</td>
+            <td>
+                <strong>{{ app.full_name }}</strong><br>
+                <small>Edu: {{ app.education }}</small>
+            </td>
+            <td>
+                <small><strong>Skills:</strong> {{ app.skills }}</small><br>
+                <small><strong>Exp:</strong> {{ app.experience }}</small>
+            </td>
+            <td>
+                {% if app.status == 'Applied' %}
+                    <span class="badge bg-warning text-dark">New</span>
+                {% elif app.status == 'Interview Scheduled' %}
+                    <span class="badge bg-info text-dark">Interviewing</span>
+                    <br><small>{{ app.interview_date }} @ {{ app.interview_location }}</small>
+                {% elif app.status == 'Selected' %}
+                    <span class="badge bg-success">Selected</span>
+                {% else %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% endif %}
+            </td>
+            <td>
+                <!-- Actions -->
+                {% if app.status == 'Applied' %}
+                <form method="POST" action="{{ url_for('process_application', app_id=app.id) }}">
+                    <input type="hidden" name="action" value="schedule">
+                    <input type="datetime-local" name="date" class="form-control form-control-sm mb-1" required>
+                    <input type="text" name="location" class="form-control form-control-sm mb-1" placeholder="Location/Link" required>
+                    <button type="submit" class="btn btn-sm btn-primary w-100">Set Interview</button>
+                </form>
+                {% elif app.status == 'Interview Scheduled' %}
+                <form method="POST" action="{{ url_for('process_application', app_id=app.id) }}">
+                    <button type="submit" name="action" value="select" class="btn btn-sm btn-success w-100 mb-1">Select Candidate</button>
+                    <button type="submit" name="action" value="reject" class="btn btn-sm btn-danger w-100">Reject</button>
+                </form>
+                {% else %}
+                    Closed
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center">No applications yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

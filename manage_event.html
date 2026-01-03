@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Event - CampusEventHub{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Left Column: Event Details (Read Only) -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">Event Proposal Data</div>
+            <div class="card-body">
+                <h4>{{ event.name }}</h4>
+                <p><strong>Society:</strong> {{ event.society }}</p>
+                <p><strong>Type:</strong> {{ event.event_type }}</p>
+                <p><strong>Date:</strong> {{ event.date }}</p>
+                <p><strong>Audience Size:</strong> {{ event.expected_audience }}</p>
+                <p><strong>Budget Requested:</strong> ${{ event.budget_request }}</p>
+                <hr>
+                <p><strong>Description:</strong><br>{{ event.description }}</p>
+                <p class="text-danger"><strong>Resources Requested:</strong><br>{{ event.resources_needed }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Admin Actions (Write) -->
+    <div class="col-md-6">
+        <form method="POST">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">Admin Assessment</div>
+                <div class="card-body">
+                    
+                    <!-- FR-11: Risk Identification -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Risk Level (FR-11)</label>
+                        <select name="risk_level" class="form-select">
+                            <option value="Low" {% if event.risk_level == 'Low' %}selected{% endif %}>Low (Standard Event)</option>
+                            <option value="Medium" {% if event.risk_level == 'Medium' %}selected{% endif %}>Medium (External Guests)</option>
+                            <option value="High" {% if event.risk_level == 'High' %}selected{% endif %}>High (Protests/Large Crowd)</option>
+                        </select>
+                        <small class="text-muted">High risk events require extra security.</small>
+                    </div>
+
+                    <!-- FR-08: Resource Allocation -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Allocate Resources (FR-08)</label>
+                        <textarea name="resources_allocated" class="form-control" rows="3" placeholder="e.g., Auditorium B, Projector, Security Team">{{ event.resources_allocated or '' }}</textarea>
+                    </div>
+
+                    <!-- FR-06: Feedback -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Feedback / Rejection Reason (FR-06)</label>
+                        <textarea name="admin_feedback" class="form-control" rows="3" placeholder="Required if rejecting...">{{ event.admin_feedback or '' }}</textarea>
+                    </div>
+
+                    <hr>
+
+                    <!-- FR-05: Workflow -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="action" value="approve" class="btn btn-success">
+                            Approve Event
+                        </button>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger">
+                            Reject Event
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

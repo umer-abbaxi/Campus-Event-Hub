@@ -1,0 +1,318 @@
+/* Font Configuration */
+body {
+    background-color: #f4f6f9;
+    font-family: 'Roboto', sans-serif;
+    color: #333;
+}
+
+/* Navbar Fix */
+body {
+    padding-top: 80px; /* Important: Pushes content down so navbar doesn't cover it */
+}
+
+/* Navbar Styling */
+.navbar {
+    padding: 15px 0;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    font-weight: 500;
+    margin-right: 10px;
+    color: rgba(255,255,255,0.85) !important;
+    transition: color 0.3s;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: #ffffff !important;
+}
+
+/* Container */
+.main-content {
+    min-height: 80vh; /* Keeps footer at bottom on short pages */
+}
+
+/* Card Styling (Matches your screenshot look) */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    background-color: #fff;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    font-weight: 600;
+}
+
+/* Jumbotron / Welcome Area */
+.jumbotron {
+    background: #fff;
+    padding: 3rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    margin-bottom: 2rem;
+}
+
+/* Button Styling */
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+/* --- HERO SECTION STYLES --- */
+.hero-section {
+    /* Professional Campus/Event Background Image */
+    background: linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.85)), 
+                url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1920&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed; /* Parallax effect */
+    height: 85vh; /* Takes up 85% of the screen height */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+    margin-top: -24px; /* Pulls it up slightly to sit flush with navbar if needed */
+    border-radius: 0 0 50px 50px; /* Modern curve at bottom */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.hero-content h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.hero-content .lead {
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: #e2e8f0;
+    margin-bottom: 30px;
+}
+
+/* Typed.js Cursor Color */
+.typed-cursor {
+    color: #3b82f6; /* Bright Blue */
+    font-weight: bold;
+}
+
+/* specific text color for the animated part */
+.auto-type {
+    color: #60a5fa; /* Light Blue */
+    font-weight: 600;
+}
+
+/* --- FEATURE CARDS --- */
+.feature-card {
+    border: none;
+    border-radius: 15px;
+    background: #ffffff;
+    padding: 30px;
+    transition: all 0.3s ease;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.feature-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 100%;
+    background-color: #0d6efd; /* Primary Blue */
+    transition: all 0.3s ease;
+    z-index: -1;
+}
+
+.feature-card:hover::before {
+    width: 100%;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    color: white;
+}
+
+.feature-card:hover h5, 
+.feature-card:hover p, 
+.feature-card:hover .icon-box {
+    color: white;
+}
+
+.icon-box {
+    font-size: 3rem;
+    color: #0d6efd;
+    margin-bottom: 20px;
+    transition: color 0.3s;
+}
+
+/* ============================================================
+   SITE-WIDE HERO-STYLE THEME (applies to ALL pages)
+   - Keeps navbar unchanged
+   - Makes every page feel like the homepage
+   ============================================================ */
+
+:root{
+  --ink: #0f172a;
+  --paper: #f6f8ff;
+  --paper-2: #ffffff;
+
+  --blue: #2563eb;
+  --blue-2: #60a5fa;
+  --violet: #7c3aed;
+  --mint: #22c55e;
+
+  --shadow-1: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --shadow-2: 0 18px 60px rgba(15, 23, 42, 0.12);
+  --radius-xl: 18px;
+}
+
+/* Keep your existing navbar spacing rule */
+body{
+  background: none !important;
+  color: var(--ink);
+}
+
+/* Global background: same "hero" feeling everywhere */
+body::before{
+  content:"";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+
+  background:
+    /* soft aurora glows like hero */
+    radial-gradient(1200px 700px at 15% 10%, rgba(37,99,235,0.18), transparent 60%),
+    radial-gradient(1000px 650px at 85% 18%, rgba(124,58,237,0.14), transparent 62%),
+    radial-gradient(1100px 700px at 20% 92%, rgba(34,197,94,0.10), transparent 62%),
+
+    /* hero-like dark edge at very top for contrast under navbar */
+    linear-gradient(180deg, rgba(2,6,23,0.10) 0%, rgba(2,6,23,0.00) 20%),
+
+    /* base paper */
+    linear-gradient(180deg, #fbfcff 0%, var(--paper) 60%, #f2f4fb 100%);
+}
+
+/* Subtle animated “light beams” (like premium landing pages) */
+body::after{
+  content:"";
+  position: fixed;
+  inset: -25%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.55;
+
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,0.55), transparent 38%),
+    radial-gradient(circle at 85% 30%, rgba(255,255,255,0.42), transparent 40%),
+    radial-gradient(circle at 40% 85%, rgba(255,255,255,0.38), transparent 42%);
+
+  filter: blur(18px);
+  animation: siteGlow 16s ease-in-out infinite alternate;
+}
+
+@keyframes siteGlow{
+  0%   { transform: translate3d(-1%, -1%, 0) rotate(-1deg); }
+  100% { transform: translate3d(1%, 1%, 0) rotate(1.5deg); }
+}
+
+/* Make every page section look like a homepage “panel” */
+.main-content{
+  color: var(--ink);
+}
+
+/* Card upgrade (applies everywhere) */
+.card{
+  background: rgba(255,255,255,0.92) !important;
+  border: 1px solid rgba(15,23,42,0.06) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-1) !important;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.card:hover{
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-2) !important;
+}
+
+/* Card header: looks more “hero-ish” */
+.card-header{
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+/* Give all headings a consistent landing-page weight */
+h1, h2, h3, h4, h5{
+  letter-spacing: -0.3px;
+}
+
+/* Tables: same soft panel style */
+.table{
+  background: rgba(255,255,255,0.94);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+}
+
+/* Alerts: consistent */
+.alert{
+  border-radius: 14px;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 10px 24px rgba(15,23,42,0.06);
+}
+
+/* Buttons: more modern */
+.btn{
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* Inputs: more premium */
+.form-control, .form-select{
+  border-radius: 12px;
+  border: 1px solid rgba(15,23,42,0.10);
+  box-shadow: 0 6px 16px rgba(15,23,42,0.05);
+}
+
+.form-control:focus, .form-select:focus{
+  border-color: rgba(37,99,235,0.55);
+  box-shadow: 0 0 0 0.25rem rgba(37,99,235,0.15);
+}
+
+/* Footer: match theme */
+footer{
+  color: rgba(15,23,42,0.55) !important;
+  border-top-color: rgba(15,23,42,0.08) !important;
+}
+
+/* Reduce motion accessibility */
+@media (prefers-reduced-motion: reduce){
+  body::after{ animation: none !important; }
+}
